@@ -1,6 +1,6 @@
 using UnityEngine.UIElements;
 
-namespace Game.UI.Panels
+namespace Bazaar
 {
     /// <summary>
     /// A VisualElement with lifecycle hooks. They run in game and in UI Builder.
