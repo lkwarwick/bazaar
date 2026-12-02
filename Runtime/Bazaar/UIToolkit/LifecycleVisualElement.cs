@@ -9,7 +9,7 @@ namespace Bazaar
     {
         private bool _isShown;
 
-        protected bool IsInGame => panel?.contextType == ContextType.Player;
+        protected bool IsInGame => Application.isPlaying && panel?.contextType == ContextType.Player;
 
         protected LifecycleVisualElement()
         {
