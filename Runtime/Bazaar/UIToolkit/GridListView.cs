@@ -151,6 +151,10 @@ namespace Bazaar
 
         private void RebuildGrid()
         {
+            base.makeItem = MakeRow;
+            base.bindItem = BindRow;
+            base.unbindItem = UnbindRow;
+
             _rowIndices.Clear();
 
             int itemCount = _gridItemsSource?.Count ?? 0;
