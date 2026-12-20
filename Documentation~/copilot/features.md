@@ -19,6 +19,7 @@ Assembly: `Bazaar`
 | Sprite pixel and sheet utilities | Adjusting sprite pivots, finding pixels, converting pixel coordinates, recoloring/removing pixels, outlining, and dividing sprite sheets. | `SpriteExtensions.PivotCenter`, `CenterSprite`, `GetPixelPoint`, `TryGetPixelPoint`, `PixelPointToOffset`, `RemovePixelPoints`, `ToColor`, `AddOutline`, `DivideSpriteSheet`, `DivideSpriteSheetFlat`, `GetPixelWidth` | `Runtime/Bazaar/Extensions/SpriteExtensions.cs` |
 | Subclass selector attribute | Marking a string field for a subclass selection UI in the Unity Inspector. The selected value is an assembly-qualified type name. | `SubclassSelectorAttribute(Type baseType)` | `Runtime/SubclassSelectorAttribute.cs` |
 | VisualElement callbacks | Registering mouse, focus, click, and navigation-submit callbacks across UI Toolkit platforms; enter, exit, and submit actions are optional. | `VisualElementExtensions.AddCallbacks`, `VisualElementExtensions.RemoveCallbacks` | `Runtime/Bazaar/UIToolkit/VisualElementExtensions.cs` |
+| Grid ListView | Displaying a flat item source in fixed-height rows with a configurable number of columns. Selection is disabled because ListView rows represent multiple source items. | `GridListView`; `itemsPerRow`, `itemsSource`, `makeCell`, `bindCell`, `unbindCell` | `Runtime/Bazaar/UIToolkit/GridListView.cs` |
 
 ## Runtime: `Bazaar2D`
 
