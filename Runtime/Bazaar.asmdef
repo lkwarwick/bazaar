@@ -4,8 +4,7 @@
     "references": [
         "UnityEngine.UI",
         "Unity.Addressables",
-        "Unity.ResourceManager",
-        "Unity.TextMeshPro"
+        "Unity.ResourceManager"
     ],
     "includePlatforms": [],
     "excludePlatforms": [],
