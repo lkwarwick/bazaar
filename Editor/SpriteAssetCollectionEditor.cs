@@ -2,6 +2,7 @@ using System;
 using System.Collections.Generic;
 using System.Reflection;
 using Bazaar.TextCore;
+using TMPro;
 using UnityEditor;
 using UnityEngine;
 using UnityEngine.TextCore;
@@ -26,7 +27,12 @@ namespace Bazaar.Editor
             }
 
             serializedObject.Update();
-            DrawPropertiesExcluding(serializedObject, "m_Script", "generatedSpriteAsset", "legacySprites");
+            DrawPropertiesExcluding(
+                serializedObject,
+                "m_Script",
+                "generatedSpriteAsset",
+                "generatedTmpSpriteAsset",
+                "legacySprites");
             serializedObject.ApplyModifiedProperties();
 
             var targetCollection = (SpriteAssetCollection)target;
@@ -41,7 +47,7 @@ namespace Bazaar.Editor
             EditorGUILayout.Space();
             using (new EditorGUI.DisabledScope(targets.Length != 1))
             {
-                if (GUILayout.Button("Refresh Sprite Asset"))
+                if (GUILayout.Button("Refresh Sprite Assets"))
                 {
                     SpriteAssetCollectionGenerator.Refresh(targetCollection);
                 }
@@ -50,9 +56,14 @@ namespace Bazaar.Editor
             using (new EditorGUI.DisabledScope(true))
             {
                 EditorGUILayout.ObjectField(
-                    "Generated Sprite Asset",
+                    "Generated UI Toolkit Sprite Asset",
                     ((SpriteAssetCollection)target).GeneratedSpriteAsset,
                     typeof(SpriteAsset),
+                    allowSceneObjects: false);
+                EditorGUILayout.ObjectField(
+                    "Generated TMP Sprite Asset",
+                    ((SpriteAssetCollection)target).GeneratedTmpSpriteAsset,
+                    typeof(TMP_SpriteAsset),
                     allowSceneObjects: false);
             }
         }
@@ -66,6 +77,9 @@ namespace Bazaar.Editor
         private static readonly MethodInfo SetFaceInfoMethod = typeof(SpriteAsset)
             .GetProperty(nameof(SpriteAsset.faceInfo))
             ?.GetSetMethod(nonPublic: true);
+        private static readonly FieldInfo TmpVersionField = typeof(TMP_SpriteAsset).GetField(
+            "m_Version",
+            BindingFlags.NonPublic | BindingFlags.Instance);
 
         private sealed class SpriteGroup
         {
@@ -128,6 +142,12 @@ namespace Bazaar.Editor
                 return;
             }
 
+            if (TmpVersionField == null)
+            {
+                Debug.LogError("Could not access the TMP_SpriteAsset version field.", collection);
+                return;
+            }
+
             if (!TryGetFontFaceInfo(collection.AlignmentFont, out FaceInfo fontFace))
             {
                 return;
@@ -155,6 +175,8 @@ namespace Bazaar.Editor
             var serializedCollection = new SerializedObject(collection);
             SerializedProperty generatedAssetProperty = serializedCollection.FindProperty("generatedSpriteAsset");
             SpriteAsset generatedAsset = generatedAssetProperty.objectReferenceValue as SpriteAsset;
+            SerializedProperty generatedTmpAssetProperty = serializedCollection.FindProperty("generatedTmpSpriteAsset");
+            TMP_SpriteAsset generatedTmpAsset = generatedTmpAssetProperty.objectReferenceValue as TMP_SpriteAsset;
 
             if (generatedAsset == null || AssetDatabase.GetAssetPath(generatedAsset) != assetPath)
             {
@@ -162,13 +184,25 @@ namespace Bazaar.Editor
                 generatedAsset.name = collection.name;
                 AssetDatabase.AddObjectToAsset(generatedAsset, collection);
                 generatedAssetProperty.objectReferenceValue = generatedAsset;
-                serializedCollection.ApplyModifiedProperties();
             }
 
+            if (generatedTmpAsset == null || AssetDatabase.GetAssetPath(generatedTmpAsset) != assetPath)
+            {
+                generatedTmpAsset = ScriptableObject.CreateInstance<TMP_SpriteAsset>();
+                AssetDatabase.AddObjectToAsset(generatedTmpAsset, collection);
+                generatedTmpAssetProperty.objectReferenceValue = generatedTmpAsset;
+            }
+
+            generatedTmpAsset.name = collection.name;
+            serializedCollection.ApplyModifiedProperties();
+
             RemoveGeneratedChildren(generatedAsset, assetPath);
+            RemoveGeneratedChildren(generatedTmpAsset, assetPath);
             generatedAsset.fallbackSpriteAssets = new List<SpriteAsset>();
+            generatedTmpAsset.fallbackSpriteAssets = new List<TMP_SpriteAsset>();
 
             PopulateSpriteAsset(generatedAsset, groups[0], spriteShader, fontFace, scale, assetPath);
+            PopulateTmpSpriteAsset(generatedTmpAsset, groups[0], spriteShader, fontFace, scale, assetPath);
 
             for (int groupIndex = 1; groupIndex < groups.Count; groupIndex++)
             {
@@ -178,10 +212,18 @@ namespace Bazaar.Editor
                 AssetDatabase.AddObjectToAsset(fallbackAsset, collection);
                 PopulateSpriteAsset(fallbackAsset, group, spriteShader, fontFace, scale, assetPath);
                 generatedAsset.fallbackSpriteAssets.Add(fallbackAsset);
+
+                var tmpFallbackAsset = ScriptableObject.CreateInstance<TMP_SpriteAsset>();
+                tmpFallbackAsset.name = $"{collection.name} Sprites {groupIndex + 1}";
+                AssetDatabase.AddObjectToAsset(tmpFallbackAsset, collection);
+                PopulateTmpSpriteAsset(tmpFallbackAsset, group, spriteShader, fontFace, scale, assetPath);
+                generatedTmpAsset.fallbackSpriteAssets.Add(tmpFallbackAsset);
             }
 
             generatedAsset.UpdateLookupTables();
+            generatedTmpAsset.UpdateLookupTables();
             EditorUtility.SetDirty(generatedAsset);
+            EditorUtility.SetDirty(generatedTmpAsset);
             EditorUtility.SetDirty(collection);
             AssetDatabase.SaveAssets();
         }
@@ -332,6 +374,84 @@ namespace Bazaar.Editor
                 var character = new SpriteCharacter(0xFFFE, spriteAsset, glyph)
                 {
                     name = entry.Name,
+                    scale = scale
+                };
+
+                spriteAsset.spriteGlyphTable.Add(glyph);
+                spriteAsset.spriteCharacterTable.Add(character);
+            }
+
+            spriteAsset.UpdateLookupTables();
+            EditorUtility.SetDirty(spriteAsset);
+            EditorUtility.SetDirty(material);
+        }
+
+        private static void PopulateTmpSpriteAsset(
+            TMP_SpriteAsset spriteAsset,
+            SpriteGroup group,
+            Shader spriteShader,
+            FaceInfo fontFace,
+            float scale,
+            string assetPath)
+        {
+            spriteAsset.spriteSheet = group.Texture;
+            TmpVersionField.SetValue(spriteAsset, "1.1.0");
+
+            Material material = spriteAsset.material;
+            if (material == null || AssetDatabase.GetAssetPath(material) != assetPath)
+            {
+                material = new Material(spriteShader);
+                AssetDatabase.AddObjectToAsset(material, assetPath);
+                spriteAsset.material = material;
+            }
+
+            material.shader = spriteShader;
+            material.mainTexture = group.Texture;
+            material.name = $"{spriteAsset.name} Material";
+
+            spriteAsset.spriteCharacterTable.Clear();
+            spriteAsset.spriteGlyphTable.Clear();
+            spriteAsset.fallbackSpriteAssets = new List<TMP_SpriteAsset>();
+
+            float ascent = fontFace.ascentLine - fontFace.baseline;
+            float descent = fontFace.descentLine - fontFace.baseline;
+            float capHeight = fontFace.capLine - fontFace.baseline;
+            if (capHeight <= 0)
+            {
+                capHeight = ascent;
+            }
+
+            float lineCenter = (ascent + descent) * 0.5f;
+
+            for (int spriteIndex = 0; spriteIndex < group.Sprites.Count; spriteIndex++)
+            {
+                SpriteEntry entry = group.Sprites[spriteIndex];
+                float spriteHeight = entry.GlyphHeight;
+                float glyphScale = capHeight * spriteHeight / (ascent * entry.OpaqueHeight);
+                float bearingY = spriteHeight - entry.OpaqueCenterY +
+                                 lineCenter * spriteHeight / (ascent * glyphScale * scale);
+                var glyph = new TMP_SpriteGlyph
+                {
+                    index = (uint)spriteIndex,
+                    sprite = entry.Sprite,
+                    glyphRect = new GlyphRect(
+                        Mathf.RoundToInt(entry.GlyphRect.x),
+                        Mathf.RoundToInt(entry.GlyphRect.y),
+                        Mathf.RoundToInt(entry.GlyphRect.width),
+                        Mathf.RoundToInt(entry.GlyphRect.height)),
+                    metrics = new GlyphMetrics(
+                        entry.GlyphWidth,
+                        spriteHeight,
+                        0,
+                        bearingY,
+                        entry.GlyphWidth),
+                    scale = glyphScale
+                };
+                var character = new TMP_SpriteCharacter
+                {
+                    name = entry.Name,
+                    unicode = (uint)(0xFFFE + spriteIndex),
+                    glyphIndex = (uint)spriteIndex,
                     scale = scale
                 };
 
@@ -530,16 +650,38 @@ namespace Bazaar.Editor
                     continue;
                 }
 
-                Material material = fallbackAsset.material;
-                if (material != null && AssetDatabase.GetAssetPath(material) == assetPath)
+                RemoveGeneratedChild(fallbackAsset, fallbackAsset.material, assetPath);
+            }
+        }
+
+        private static void RemoveGeneratedChildren(TMP_SpriteAsset generatedAsset, string assetPath)
+        {
+            if (generatedAsset.fallbackSpriteAssets == null)
+            {
+                return;
+            }
+
+            foreach (TMP_SpriteAsset fallbackAsset in generatedAsset.fallbackSpriteAssets)
+            {
+                if (fallbackAsset == null || AssetDatabase.GetAssetPath(fallbackAsset) != assetPath)
                 {
-                    AssetDatabase.RemoveObjectFromAsset(material);
-                    Object.DestroyImmediate(material, allowDestroyingAssets: true);
+                    continue;
                 }
 
-                AssetDatabase.RemoveObjectFromAsset(fallbackAsset);
-                Object.DestroyImmediate(fallbackAsset, allowDestroyingAssets: true);
+                RemoveGeneratedChild(fallbackAsset, fallbackAsset.material, assetPath);
             }
+        }
+
+        private static void RemoveGeneratedChild(Object generatedAsset, Material material, string assetPath)
+        {
+            if (material != null && AssetDatabase.GetAssetPath(material) == assetPath)
+            {
+                AssetDatabase.RemoveObjectFromAsset(material);
+                Object.DestroyImmediate(material, allowDestroyingAssets: true);
+            }
+
+            AssetDatabase.RemoveObjectFromAsset(generatedAsset);
+            Object.DestroyImmediate(generatedAsset, allowDestroyingAssets: true);
         }
 
         private static void SetSpriteSheetInfo(SpriteAsset spriteAsset, Texture2D spriteSheet)

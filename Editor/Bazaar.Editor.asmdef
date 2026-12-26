@@ -3,7 +3,8 @@
     "rootNamespace": "",
     "references": [
         "GUID:d7aa57ff2918ef00d9fc2f4c5031bf26",
-        "GUID:d4820b1d401ccdf6b9dead7460f0ed12"
+        "GUID:d4820b1d401ccdf6b9dead7460f0ed12",
+        "GUID:6055be8ebefd69e48b49212b09b47b2f"
     ],
     "includePlatforms": [
         "Editor"

@@ -1,5 +1,6 @@
 using System;
 using System.Collections.Generic;
+using TMPro;
 using UnityEngine;
 using UnityEngine.Serialization;
 using UnityEngine.TextCore.Text;
@@ -7,7 +8,7 @@ using UnityEngine.TextCore.Text;
 namespace Bazaar.TextCore
 {
     /// <summary>
-    /// Source sprites and alignment settings for an editor-generated TextCore sprite asset.
+    /// Source sprites and alignment settings for editor-generated TextCore and TMP sprite assets.
     /// </summary>
     [CreateAssetMenu(fileName = "SpriteAssetCollection", menuName = "Bazaar/TextCore/Sprite Asset Collection")]
     public sealed class SpriteAssetCollection : ScriptableObject
@@ -22,12 +23,14 @@ namespace Bazaar.TextCore
         [FormerlySerializedAs("sprites"), SerializeField, HideInInspector]
         private List<Sprite> legacySprites = new();
         [SerializeField, HideInInspector] private SpriteAsset generatedSpriteAsset;
+        [SerializeField, HideInInspector] private TMP_SpriteAsset generatedTmpSpriteAsset;
 
         public IReadOnlyDictionary<string, Sprite> Sprites => spritesByName;
         public Font AlignmentFont => alignmentFont;
         public float SpriteScale => spriteScale;
         public bool RemoveEmptyPixels => removeEmptyPixels;
         public SpriteAsset GeneratedSpriteAsset => generatedSpriteAsset;
+        public TMP_SpriteAsset GeneratedTmpSpriteAsset => generatedTmpSpriteAsset;
         public bool HasLegacySprites => legacySprites != null && legacySprites.Count > 0;
 
         public bool TryMigrateLegacySprites()
