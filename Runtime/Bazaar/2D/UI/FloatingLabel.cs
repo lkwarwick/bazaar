@@ -45,6 +45,8 @@ namespace Bazaar2D
             label.style.color = textColor ?? Color.white;
             label.style.unityFont = font != null ? font : BazaarGlobals.FloatingLabelFont;
             label.style.whiteSpace = WhiteSpace.NoWrap;
+            label.style.marginRight = 0;
+            label.style.paddingRight = 0;
             content.Add(label);
 
             if (image != null)
