@@ -1,6 +1,7 @@
 using System.Collections.Generic;
 using System;
 using UnityEngine;
+using Bazaar;
 
 namespace Bazaar2D
 {
@@ -73,7 +74,7 @@ namespace Bazaar2D
 
             if (FreezeLocks.Count > 0) Direction = Vector2.zero;
 
-            FacingDirection = ToCardinalDirection(Direction);
+            FacingDirection = Direction.ToCardinalDirection();
             if (Direction != Vector2.zero)
             {
                 LastDirection = Direction;
@@ -120,7 +121,7 @@ namespace Bazaar2D
         /// </summary>
         public void SetFacingDirection(Vector2 direction)
         {
-            Vector2Int facingDirection = ToCardinalDirection(direction);
+            Vector2Int facingDirection = direction.ToCardinalDirection();
             if (facingDirection == Vector2Int.zero)
                 return;
 
@@ -137,17 +138,6 @@ namespace Bazaar2D
         /// </summary>
         /// <returns>Direction vector based on input.</returns>
         protected abstract Vector2 ReceiveInput();
-
-        private static Vector2Int ToCardinalDirection(Vector2 direction)
-        {
-            if (direction == Vector2.zero)
-                return Vector2Int.zero;
-
-            if (Mathf.Abs(direction.x) >= Mathf.Abs(direction.y))
-                return direction.x >= 0f ? Vector2Int.right : Vector2Int.left;
-
-            return direction.y >= 0f ? Vector2Int.up : Vector2Int.down;
-        }
 
         /// <summary>
         /// Get the speed for the entity
