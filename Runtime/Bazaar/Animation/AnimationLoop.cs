@@ -132,5 +132,23 @@ namespace Bazaar
             Debug.LogError("AnimationLoop requires a SpriteRenderer or UI Image target.", this);
             return false;
         }
+
+        /// <summary>
+        /// Gets the SpriteRenderer component of the visual target, if it exists.
+        /// </summary>
+        /// <returns></returns>
+        public SpriteRenderer GetSpriteRenderer() 
+        {
+            return visualTarget as SpriteRenderer;
+        }
+
+        /// <summary>
+        /// Gets the Image component of the visual target, if it exists.
+        /// </summary>
+        /// <returns></returns>
+        public Image GetImage()
+        {
+            return visualTarget as Image;
+        }
     }
 }

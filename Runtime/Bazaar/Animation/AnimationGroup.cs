@@ -1,5 +1,6 @@
 using System;
 using UnityEngine;
+using UnityEngine.UI;
 
 namespace Bazaar
 {
@@ -179,6 +180,24 @@ namespace Bazaar
 
             if (ResolveTarget())
                 SpriteAnimationUtility.SetSprite(visualTarget, CurrentAnimation.sprites[CurrentFrame]);
+        }
+
+        /// <summary>
+        /// Gets the SpriteRenderer component of the visual target, if it exists.
+        /// </summary>
+        /// <returns></returns>
+        public SpriteRenderer GetSpriteRenderer() 
+        {
+            return visualTarget as SpriteRenderer;
+        }
+
+        /// <summary>
+        /// Gets the Image component of the visual target, if it exists.
+        /// </summary>
+        /// <returns></returns>
+        public Image GetImage()
+        {
+            return visualTarget as Image;
         }
     }
 
