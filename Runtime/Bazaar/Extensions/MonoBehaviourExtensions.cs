@@ -29,7 +29,7 @@ namespace Bazaar
         }
 
         /// <summary>
-        /// Creates a coroutine that invokes callbacks over a duration.
+        /// Starts a coroutine that invokes callbacks over a duration.
         /// </summary>
         /// <param name="duration">The duration in seconds.</param>
         /// <param name="onStart">Invoked when the coroutine starts.</param>
@@ -37,13 +37,36 @@ namespace Bazaar
         /// <param name="onComplete">Invoked after the final progress update.</param>
         /// <param name="progressFunction">Optional function that transforms normalized progress; defaults to linear progress.</param>
         /// <param name="useUnscaledTime">Whether to use unscaled time.</param>
-        public static IEnumerator Animate(
+        /// <returns>The started coroutine.</returns>
+        /// <exception cref="ArgumentNullException"><paramref name="monoBehaviour"/> is null.</exception>
+        public static Coroutine Animate(
+            this MonoBehaviour monoBehaviour,
             float duration,
             Action onStart = null,
             Action<float> onUpdate = null,
             Action onComplete = null,
             Func<float, float> progressFunction = null,
             bool useUnscaledTime = false)
+        {
+            if (monoBehaviour == null)
+                throw new ArgumentNullException(nameof(monoBehaviour));
+
+            return monoBehaviour.StartCoroutine(AnimateCoroutine(
+                duration,
+                onStart,
+                onUpdate,
+                onComplete,
+                progressFunction,
+                useUnscaledTime));
+        }
+
+        private static IEnumerator AnimateCoroutine(
+            float duration,
+            Action onStart,
+            Action<float> onUpdate,
+            Action onComplete,
+            Func<float, float> progressFunction,
+            bool useUnscaledTime)
         {
             onStart?.Invoke();
 
