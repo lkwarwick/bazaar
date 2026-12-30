@@ -10,7 +10,7 @@ namespace Bazaar2D
     [DisallowMultipleComponent, AddComponentMenu("Bazaar2D/Camera Follow 2D")]
     public class CameraFollow2D : MonoBehaviour
     {
-        private static CameraFollow2D _instance;
+        public static CameraFollow2D Instance { private set; get;}
 
         /// <summary>
         /// Target transform to follow.
@@ -54,14 +54,14 @@ namespace Bazaar2D
 
         private void Awake()
         {
-            if (_instance && _instance != this)
+            if (Instance && Instance != this)
             {
                 Debug.LogWarning("Multiple CameraFollow2D instances found. Destroying duplicate");
                 Destroy(gameObject);
                 return;
             }
 
-            _instance = this;
+            Instance = this;
         }
 
         protected virtual void FixedUpdate()
@@ -109,10 +109,10 @@ namespace Bazaar2D
         /// <param name="position">The position to move the camera to.</param>
         public static void MoveToPosition(Vector3 position)
         {
-            if (_instance == null) return;
+            if (Instance == null) return;
 
-            _instance.transform.position = position;
-            _instance._velocity = Vector3.zero;
+            Instance.transform.position = position;
+            Instance._velocity = Vector3.zero;
         }
 
         /// <summary>
@@ -122,9 +122,9 @@ namespace Bazaar2D
         /// <param name="duration">Time to shake for.</param>
         public static void Shake(ShakeStrength shakeStrength, float duration)
         {
-            if (_instance._isShaking) return;
+            if (Instance._isShaking) return;
 
-            _instance.StartCoroutine(_instance.ShakeCoroutine(shakeStrength, duration));
+            Instance.StartCoroutine(Instance.ShakeCoroutine(shakeStrength, duration));
         }
 
         private IEnumerator ShakeCoroutine(ShakeStrength shakeStrength, float duration)
