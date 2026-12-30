@@ -46,17 +46,16 @@ namespace Bazaar
         }
 
         /// <summary>
-        /// Schedules destruction of all child GameObjects.
+        /// Destroys all child GameObjects immediately outside play mode, or schedules their destruction during play mode.
         /// </summary>
         /// <param name="transform">The transform whose children are destroyed.</param>
-        /// <param name="immediate">Whether to destroy immediately when not in play mode.</param>
         /// <exception cref="ArgumentNullException"><paramref name="transform"/> is null.</exception>
-        public static void DestroyChildren(this Transform transform, bool immediate = false)
+        public static void DestroyChildren(this Transform transform)
         {
             if (transform == null)
                 throw new ArgumentNullException(nameof(transform));
 
-            var destroyImmediately = immediate && !Application.isPlaying;
+            var destroyImmediately = !Application.isPlaying;
             for (var i = transform.childCount - 1; i >= 0; i--)
             {
                 var child = transform.GetChild(i).gameObject;
