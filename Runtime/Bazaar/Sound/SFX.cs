@@ -1,0 +1,65 @@
+using System;
+using UnityEngine;
+using UnityEngine.Audio;
+
+namespace Bazaar
+{
+    /// <summary>
+    /// A reusable sound effect with an audio clip and optional mixer routing.
+    /// </summary>
+    [CreateAssetMenu(menuName = "Bazaar/Sound Effect", fileName = "New SFX")]
+    public class SFX : ScriptableObject
+    {
+        [field: SerializeField] public AudioClip Clip { private set; get; }
+        [field: SerializeField] public AudioMixerGroup MixerGroup { private set; get; }
+
+        /// <summary>
+        /// Plays this sound effect using a temporary AudioSource.
+        /// </summary>
+        /// <param name="clipLength">Optional playback duration in seconds.</param>
+        /// <param name="offsetPitch">Whether to add a small random pitch variation.</param>
+        /// <param name="position">Optional world position for spatial playback.</param>
+        /// <returns>The AudioSource playing the effect.</returns>
+        public AudioSource Play(
+            float? clipLength = null,
+            bool offsetPitch = false,
+            Vector3? position = null)
+        {
+            if (Clip == null)
+                throw new InvalidOperationException($"SFX asset '{name}' has no AudioClip assigned.");
+
+            if (clipLength.HasValue &&
+                (clipLength.Value <= 0f || float.IsNaN(clipLength.Value) || float.IsInfinity(clipLength.Value)))
+            {
+                throw new ArgumentOutOfRangeException(nameof(clipLength), "Clip length must be a finite positive value.");
+            }
+
+            float pitch = clipLength.HasValue ? Clip.length / clipLength.Value : 1f;
+            if (offsetPitch)
+                pitch += UnityEngine.Random.Range(-0.1f, 0.1f);
+
+            if (float.IsNaN(pitch) || float.IsInfinity(pitch))
+                throw new ArgumentOutOfRangeException(nameof(clipLength), "The requested clip length produces an invalid playback pitch.");
+
+            pitch = Mathf.Max(0.01f, pitch);
+            float playbackDuration = Clip.length / pitch;
+            if (float.IsNaN(playbackDuration) || float.IsInfinity(playbackDuration))
+                throw new InvalidOperationException($"SFX asset '{name}' has an invalid AudioClip duration.");
+
+            var audioSource = new GameObject { name = $"SFX ({Clip.name})" }.AddComponent<AudioSource>();
+            audioSource.clip = Clip;
+            audioSource.outputAudioMixerGroup = MixerGroup;
+            audioSource.pitch = pitch;
+
+            if (position.HasValue)
+            {
+                audioSource.transform.position = position.Value;
+                audioSource.spatialBlend = 1f;
+            }
+
+            audioSource.Play();
+            UnityEngine.Object.Destroy(audioSource.gameObject, playbackDuration);
+            return audioSource;
+        }
+    }
+}
