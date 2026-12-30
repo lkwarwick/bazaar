@@ -12,6 +12,7 @@ Assembly: `Bazaar`
 
 | Feature | Use for | API / extension points | Source |
 |---|---|---|---|
+| 2D circle points | Generating arrays of points within a circle or evenly spaced on its circumference; both preserve the center's Z coordinate. An optional seed makes results reproducible without changing Unity's global random state; without one, they use its current state. Counts must be non-negative. | `BazaarMaths.MathfExtensions.PointsInRadius2D`, `PointsOnRadius2D` | `Runtime/Bazaar/BazaarMaths.cs` |
 | Sprite animation loop | Playing a sprite sequence on a `SpriteRenderer` or UI `Image`, with optional looping, unscaled time, finish behavior, and frame/finish events. | `AnimationLoop`; `visualTarget`, `sprites`, `framesPerSecond`, `destroyOnFinish`, `playOnStart`, `loop`, `useUnscaledTime`; `OnFrameChange`, `OnAnimationFinished`; `Play()`, `Play(SpriteAnimationDefinition)`, `Stop()` | `Runtime/Bazaar/Animation/AnimationLoop.cs` |
 | Named sprite animations | Selecting and playing named sprite sequences on a `SpriteRenderer` or UI `Image`. | `AnimationGroup`; `AnimationState`; `animationStates`, `defaultAnimation`; `CurrentAnimation`, `CurrentFrame`; `OnFrameChange`, `OnAnimationFinished`; `Set`, `Play`, `Stop` | `Runtime/Bazaar/Animation/AnimationGroup.cs` |
 | Sprite animation assets | Reusable animation data configured as a `ScriptableObject`, including playback settings. | `SpriteAnimationDefinition`; `Sprites`, `FramesPerSecond`, `Loop`, `DestroyOnFinish`, `UseUnscaledTime` | `Runtime/Bazaar/Animation/SpriteAnimationDefinition.cs` |
