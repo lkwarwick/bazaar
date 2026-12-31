@@ -12,6 +12,7 @@ Assembly: `Bazaar`
 
 | Feature | Use for | API / extension points | Source |
 |---|---|---|---|
+| Weighted random tile | Rendering a sprite selected deterministically from weighted choices based on the tile's cell position. Non-positive weights are ignored; a missing sprite renders an empty tile. | `WeightedRandomTile`; `WeightedTileSprite` | `Runtime/Bazaar/WeightedRandomTile.cs` |
 | 2D circle points | Generating arrays of points within a circle or evenly spaced on its circumference; both preserve the center's Z coordinate. An optional seed makes results reproducible without changing Unity's global random state; without one, they use its current state. Counts must be non-negative. | `BazaarMaths.MathfExtensions.PointsInRadius2D`, `PointsOnRadius2D` | `Runtime/Bazaar/BazaarMaths.cs` |
 | Color adjustments | Multiplying RGB channels, setting alpha, or multiplying HSV components while preserving alpha. | `ColorExtensions.MultiplyRGB`, `SetAlpha`, `MultiplySaturation`, `MultiplyValue`, `MultiplyHue` | `Runtime/Bazaar/Extensions/ColorExtensions.cs` |
 | Enumerable helpers | Selecting a uniform or weighted random item from an `IReadOnlyList<T>`, or joining an enumerable's string representations with delimiters. Weighted values must be finite, non-negative, and have a positive total. | `EnumerableExtensions.Random`, `EnumerableExtensions.ToDelimitedString` | `Runtime/Bazaar/Extensions/EnumerableExtensions.cs` |
