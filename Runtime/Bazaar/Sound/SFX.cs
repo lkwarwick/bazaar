@@ -80,5 +80,23 @@ namespace Bazaar
             UnityEngine.Object.Destroy(audioSource.gameObject, playbackDuration);
             return audioSource;
         }
+
+        /// <summary>
+        /// Sets the AudioClip for this SFX instance.
+        /// </summary>
+        /// <param name="clip">The AudioClip to assign to this SFX instance.</param>
+        public void SetClip(AudioClip clip)
+        {
+            Clip = clip;
+        }
+
+        /// <summary>
+        /// Sets the AudioMixerGroup for this SFX instance.
+        /// </summary>
+        /// <param name="mixerGroup">The AudioMixerGroup to assign to this SFX instance.</param>
+        public void SetMixerGroup(AudioMixerGroup mixerGroup)
+        {
+            MixerGroup = mixerGroup;
+        }
     }
 }
