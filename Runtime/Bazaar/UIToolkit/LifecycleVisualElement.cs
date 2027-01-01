@@ -9,14 +9,8 @@ namespace Bazaar
     public abstract class LifecycleVisualElement : VisualElement
     {
         private bool _isShown;
-        private bool _isDetaching;
 
         protected bool IsInGame => Application.isPlaying && panel?.contextType == ContextType.Player;
-
-        /// <summary>
-        /// Whether the element is being hidden because it is detaching from its panel.
-        /// </summary>
-        protected bool IsDetaching => _isDetaching;
 
         protected LifecycleVisualElement()
         {
@@ -28,15 +22,7 @@ namespace Bazaar
 
             RegisterCallback<DetachFromPanelEvent>(_ =>
             {
-                _isDetaching = true;
-                try
-                {
-                    SetShown(false);
-                }
-                finally
-                {
-                    _isDetaching = false;
-                }
+                SetShown(false);
                 OnDetach(); // the panel may be gone, so IsInGame is unreliable here
             });
 

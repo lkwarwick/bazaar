@@ -13,13 +13,25 @@ namespace Bazaar
         [field: SerializeField] public AudioClip Clip { private set; get; }
         [field: SerializeField] public AudioMixerGroup MixerGroup { private set; get; }
 
+        private static bool _isQuitting;
+
+        [RuntimeInitializeOnLoadMethod(RuntimeInitializeLoadType.SubsystemRegistration)]
+        private static void TrackQuitting()
+        {
+            _isQuitting = false;
+            Application.quitting -= OnQuitting;
+            Application.quitting += OnQuitting;
+        }
+
+        private static void OnQuitting() => _isQuitting = true;
+
         /// <summary>
-        /// Plays this sound effect using a temporary AudioSource.
+        /// Plays this sound effect using a temporary AudioSource that survives scene loads.
         /// </summary>
         /// <param name="clipLength">Optional playback duration in seconds.</param>
         /// <param name="offsetPitch">Whether to add a small random pitch variation.</param>
         /// <param name="position">Optional world position for spatial playback.</param>
-        /// <returns>The AudioSource playing the effect.</returns>
+        /// <returns>The AudioSource playing the effect, or null if the application is quitting.</returns>
         public AudioSource Play(
             float? clipLength = null,
             bool offsetPitch = false,
@@ -46,7 +58,14 @@ namespace Bazaar
             if (float.IsNaN(playbackDuration) || float.IsInfinity(playbackDuration))
                 throw new InvalidOperationException($"SFX asset '{name}' has an invalid AudioClip duration.");
 
+            // Objects spawned while quitting are never cleaned up.
+            if (_isQuitting)
+                return null;
+
             var audioSource = new GameObject { name = $"SFX ({Clip.name})" }.AddComponent<AudioSource>();
+            // Keeps sounds started during a scene unload out of the closing scene.
+            if (Application.isPlaying)
+                UnityEngine.Object.DontDestroyOnLoad(audioSource.gameObject);
             audioSource.clip = Clip;
             audioSource.outputAudioMixerGroup = MixerGroup;
             audioSource.pitch = pitch;
