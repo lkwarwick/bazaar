@@ -28,6 +28,9 @@ namespace Bazaar
         [Tooltip("Automatically play the animation on start.")]
         public bool playOnStart = true;
 
+        [Tooltip("Start playback at a randomly selected frame.")]
+        public bool startAtRandomFrame;
+
         [Tooltip("Use unscaled time, ignoring Time.timeScale.")]
         public bool useUnscaledTime;
 
@@ -105,7 +108,9 @@ namespace Bazaar
 
             _isPlaying = true;
             _timer = 0f;
-            CurrentFrame = 0;
+            CurrentFrame = startAtRandomFrame
+                ? UnityEngine.Random.Range(0, CurrentAnimation.sprites.Length)
+                : 0;
             ApplyCurrentFrame();
             OnFrameChange?.Invoke();
         }

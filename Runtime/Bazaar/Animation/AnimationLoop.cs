@@ -32,6 +32,9 @@ namespace Bazaar
         [Tooltip("Repeat the animation indefinitely.")]
         public bool loop;
 
+        [Tooltip("Start playback at a randomly selected frame.")]
+        public bool startAtRandomFrame;
+
         [Tooltip("Use unscaled time, ignoring Time.timeScale.")]
         public bool useUnscaledTime;
 
@@ -62,7 +65,8 @@ namespace Bazaar
                 return;
 
             object waitInstruction = SpriteAnimationUtility.CreateWaitInstruction(framesPerSecond, useUnscaledTime);
-            _play = StartCoroutine(PlayCoroutine(waitInstruction));
+            int startingFrame = startAtRandomFrame ? UnityEngine.Random.Range(0, sprites.Length) : 0;
+            _play = StartCoroutine(PlayCoroutine(waitInstruction, startingFrame));
         }
 
         /// <summary>
@@ -98,12 +102,13 @@ namespace Bazaar
             _play = null;
         }
 
-        private IEnumerator PlayCoroutine(object waitInstruction)
+        private IEnumerator PlayCoroutine(object waitInstruction, int startingFrame)
         {
             do
             {
-                foreach (Sprite sprite in sprites)
+                for (int i = 0; i < sprites.Length; i++)
                 {
+                    Sprite sprite = sprites[(startingFrame + i) % sprites.Length];
                     SpriteAnimationUtility.SetSprite(visualTarget, sprite);
                     OnFrameChange?.Invoke();
                     yield return waitInstruction;
